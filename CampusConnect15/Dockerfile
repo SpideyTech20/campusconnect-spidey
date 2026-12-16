@@ -29,13 +29,10 @@ RUN echo "Listen 10000" > /etc/apache2/ports.conf \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# Copy Apache and startup configurations
+# Configure Apache
 COPY docker/000-default.conf /etc/apache2/sites-available/000-default.conf
-COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-
-RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
-    && chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 10000
 
-ENTRYPOINT ["entrypoint.sh"]
+# Start Laravel and Apache directly without an entrypoint script
+ENTRYPOINT ["/bin/sh", "-c", "cd /var/www/html && php artisan config:clear && php artisan route:clear && exec apache2-foreground"]
